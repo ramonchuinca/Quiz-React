@@ -35,3 +35,16 @@
     transform: translateY(-6px);
   }
 }
+
+.App .back {
+  margin-bottom: 1.5rem;
+  padding: 0.5rem 1.2rem;
+  font-size: 0.9rem;
+  background: transparent;
+  border: 2px solid var(--pink);
+  box-shadow: none;
+}
+
+.App .back:hover {
+  background: var(--pink);
+}

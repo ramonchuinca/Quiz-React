@@ -11,11 +11,16 @@ import PickCategory from "./components/PickCategory";
 import "./App.css";
 
 function App() {
-  const [quizState] = useContext(QuizContext);
+  const [quizState, dispatch] = useContext(QuizContext);
 
   return (
     <div className="App">
       <h1>Quiz de Programação</h1>
+      {quizState.gameStage !== "Start" && (
+        <button className="back" onClick={() => dispatch({ type: "NEW_GAME" })}>
+          ← Menu principal
+        </button>
+      )}
       {/* key reinicia a animação de entrada a cada troca de tela */}
       <div className="stage" key={quizState.gameStage}>
         {quizState.gameStage === "Start" && <Welcome />}

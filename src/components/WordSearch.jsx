@@ -49,6 +49,11 @@ const WordSearch = () => {
         <div style={{ width: `${(foundWords.length / puzzle.words.length) * 100}%` }} />
       </div>
 
+      <p className="hint">
+        Toque na <b>primeira</b> letra da palavra e depois na <b>última</b> (ou
+        arraste). Elas estão em → ↓ ou ↘.
+      </p>
+
       <div className="grid">
         {puzzle.grid.map((row, r) =>
           row.map((letter, c) => (
