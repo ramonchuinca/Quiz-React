@@ -31,7 +31,7 @@ const PickCategory = () => {
             {item.category}
             <small>
               {quizState.mode === "search"
-                ? "6 palavras"
+                ? "8 palavras"
                 : `${item.questions.length} perguntas`}
             </small>
           </button>

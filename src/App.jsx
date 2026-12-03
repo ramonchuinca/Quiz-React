@@ -27,7 +27,7 @@ function App() {
         {quizState.gameStage === "Category" && <PickCategory />}
         {quizState.gameStage === "Playing" && <Question />}
         {quizState.gameStage === "End" && <GameOver />}
-        {quizState.gameStage === "Search" && <WordSearch />}
+        {quizState.gameStage === "Search" && <WordSearch key={`${quizState.category}-${quizState.run}`} />}
       </div>
     </div>
   );

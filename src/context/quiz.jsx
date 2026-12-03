@@ -7,6 +7,7 @@ const initialState = {
   gameStage: STAGES[0],
   mode: "quiz",
   category: null,
+  run: 0,
   questions,
   currentQuestion: 0,
   answerSelected: false,
@@ -25,26 +26,44 @@ const shuffle = (list) => {
   return copy;
 };
 
+// Começa uma categoria do zero, no modo atual (quiz ou caça-palavras)
+const startCategory = (state, name) => {
+  if (state.mode === "search") {
+    return { ...state, category: name, run: state.run + 1, gameStage: STAGES[4] };
+  }
+
+  const category = questions.find((q) => q.category === name);
+
+  return {
+    ...state,
+    category: name,
+    run: state.run + 1,
+    questions: shuffle(category ? category.questions : []),
+    currentQuestion: 0,
+    score: 0,
+    answerSelected: false,
+    help: false,
+    optionToHide: null,
+    gameStage: STAGES[2],
+  };
+};
+
+// Nome da categoria que vem depois, em sequência (volta à primeira no fim)
+export const nextCategory = (name) => {
+  const i = questions.findIndex((q) => q.category === name);
+  return questions[(i + 1) % questions.length].category;
+};
+
 const quizReducer = (state, action) => {
   switch (action.type) {
     case "CHANGE_STAGE":
       return { ...state, mode: action.payload, gameStage: STAGES[1] };
 
-    case "START_GAME": {
-      if (state.mode === "search") {
-        return { ...state, category: action.payload, gameStage: STAGES[4] };
-      }
+    case "START_GAME":
+      return startCategory(state, action.payload);
 
-      const category = state.questions.find(
-        (q) => q.category === action.payload
-      );
-
-      return {
-        ...state,
-        questions: shuffle(category ? category.questions : []),
-        gameStage: STAGES[2],
-      };
-    }
+    case "NEXT_CATEGORY":
+      return startCategory(state, nextCategory(state.category));
 
     case "CHANGE_QUESTION": {
       const nextQuestion = state.currentQuestion + 1;

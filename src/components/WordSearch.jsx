@@ -1,6 +1,6 @@
 import { useContext, useRef, useState } from "react";
 
-import { QuizContext } from "../context/quiz";
+import { QuizContext, nextCategory } from "../context/quiz";
 import words from "../data/words";
 import { generate, readSelection } from "../utils/wordsearch";
 
@@ -91,7 +91,14 @@ const WordSearch = () => {
       {done && (
         <div className="win">
           <p>🎉 Você achou todas em {seconds}s!</p>
-          <button onClick={() => dispatch({ type: "NEW_GAME" })}>🔄 Jogar de novo</button>
+          <div className="actions">
+            <button onClick={() => dispatch({ type: "NEXT_CATEGORY" })}>
+              Próximo: {nextCategory(quizState.category)} →
+            </button>
+            <button className="secondary" onClick={() => dispatch({ type: "START_GAME", payload: quizState.category })}>
+              🔄 Jogar de novo
+            </button>
+          </div>
         </div>
       )}
     </div>

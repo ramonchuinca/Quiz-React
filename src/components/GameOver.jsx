@@ -1,6 +1,6 @@
 import { useContext } from "react";
 
-import { QuizContext } from "../context/quiz";
+import { QuizContext, nextCategory } from "../context/quiz";
 
 import Welldone from "../img/welldone.svg";
 
@@ -26,9 +26,14 @@ const GameOver = () => {
       </p>
       <p>{message}</p>
       <img src={Welldone} alt="Fim do Quiz" />
-      <button onClick={() => dispatch({ type: "NEW_GAME" })}>
-        🔄 Jogar de novo
-      </button>
+      <div className="actions">
+        <button onClick={() => dispatch({ type: "NEXT_CATEGORY" })}>
+          Próximo: {nextCategory(quizState.category)} →
+        </button>
+        <button className="secondary" onClick={() => dispatch({ type: "START_GAME", payload: quizState.category })}>
+          🔄 Jogar de novo
+        </button>
+      </div>
     </div>
   );
 };

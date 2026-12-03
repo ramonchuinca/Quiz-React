@@ -26,7 +26,7 @@ const fits = (grid, word, cells) =>
   );
 
 // Devolve { grid, words } com `count` palavras sorteadas já posicionadas
-export const generate = (wordList, count = 6, size = 10) => {
+export const generate = (wordList, count = 8, size = 10) => {
   const grid = Array.from({ length: size }, () => Array(size).fill(""));
   const placed = [];
 
