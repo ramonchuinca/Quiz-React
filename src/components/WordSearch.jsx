@@ -22,6 +22,7 @@ const WordSearch = () => {
   const startedAt = useRef(saved?.startedAt ?? Date.now());
 
   const [start, setStart] = useState(null);
+  const [end, setEnd] = useState(null); // ponta da seleção em andamento (prévia)
   const [foundWords, setFoundWords] = useState(saved?.foundWords ?? []);
   const [foundCells, setFoundCells] = useState(saved?.foundCells ?? []);
   const [seconds, setSeconds] = useState(saved?.seconds ?? null);
@@ -38,6 +39,7 @@ const WordSearch = () => {
   const finishSelection = (end) => {
     const selection = readSelection(puzzle.grid, start, end);
     setStart(null);
+    setEnd(null);
     if (!selection) return;
 
     const word = puzzle.words.find((w) => w === selection.text);
@@ -51,16 +53,39 @@ const WordSearch = () => {
     }
   };
 
-  // Clique-clique (toque) ou arrastar (mouse): início e fim da seleção
-  const onDown = (cell) => (start ? finishSelection(cell) : setStart(cell));
-  // Fim do arrasto: no toque o dedo fica "preso" na letra inicial,
-  // então descobrimos a letra sob o dedo pelas coordenadas
-  const onUp = (e) => {
+  // Letra sob o dedo/mouse, pelas coordenadas (o toque prende o evento na letra inicial)
+  const cellAt = (e) => {
     const el = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-r]");
-    if (!start || !el) return;
-    const cell = [Number(el.dataset.r), Number(el.dataset.c)];
-    if (start[0] !== cell[0] || start[1] !== cell[1]) finishSelection(cell);
+    return el ? [Number(el.dataset.r), Number(el.dataset.c)] : null;
   };
+
+  // Um único tratamento no grid: serve para arrastar (mouse e dedo) e para tocar início e fim
+  const onDown = (e) => {
+    const cell = cellAt(e);
+    if (!cell) return;
+    e.currentTarget.setPointerCapture(e.pointerId); // o arrasto não se perde ao sair da letra
+    if (start) finishSelection(cell);
+    else {
+      setStart(cell);
+      setEnd(cell);
+    }
+  };
+
+  const onMove = (e) => {
+    const cell = cellAt(e);
+    if (start && cell) setEnd(cell);
+  };
+
+  const onUp = (e) => {
+    const cell = cellAt(e);
+    if (start && cell && (start[0] !== cell[0] || start[1] !== cell[1])) finishSelection(cell);
+  };
+
+  const preview = new Set(
+    (start && end ? readSelection(puzzle.grid, start, end)?.cells ?? [start] : []).map(
+      ([r, c]) => `${r},${c}`
+    )
+  );
 
   return (
     <div id="wordsearch">
@@ -76,19 +101,27 @@ const WordSearch = () => {
         arraste o dedo). Elas estão em → ↓ ou ↘.
       </p>
 
-      <div className="grid" onPointerUp={onUp}>
+      <div
+        className="grid"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={() => {
+          setStart(null);
+          setEnd(null);
+        }}
+      >
         {puzzle.grid.map((row, r) =>
           row.map((letter, c) => (
             <button
               key={`${r},${c}`}
               type="button"
               className={`cell ${foundCells.includes(`${r},${c}`) ? "found" : ""} ${
-                start && start[0] === r && start[1] === c ? "start" : ""
+                preview.has(`${r},${c}`) ? "start" : ""
               }`}
-              onPointerDown={() => onDown([r, c])}
               data-r={r}
               data-c={c}
-              onKeyDown={(e) => e.key === "Enter" && (start ? finishSelection([r, c]) : setStart([r, c]))}
+              onKeyDown={(e) => e.key === "Enter" && (start ? finishSelection([r, c]) : (setStart([r, c]), setEnd([r, c])))}
               aria-label={`Letra ${letter}, linha ${r + 1}, coluna ${c + 1}`}
             >
               {letter}
