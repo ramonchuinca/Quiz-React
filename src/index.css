@@ -1,16 +1,36 @@
+@import url("https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;800&display=swap");
+
+:root {
+  --bg: #0f0b1a;
+  --card: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.12);
+  --purple: #8435de;
+  --pink: #e85ad1;
+  --good: #22e58a;
+  --bad: #ff5c7a;
+  --grad: linear-gradient(90deg, #8435de, #e85ad1);
+}
+
 * {
   padding: 0;
   margin: 0;
-  font-family: "Raleway",sans-serif;
+  box-sizing: border-box;
+  font-family: "Raleway", sans-serif;
   color: #fff;
 }
 
-body,
-html {
+html,
+body {
   min-height: 100vh;
-  height: 100%;
-  background-color: #1c1c1c;
-  
+  background: var(--bg);
+}
+
+body {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(132, 53, 222, 0.35), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(232, 90, 209, 0.25), transparent 40%),
+    var(--bg);
+  background-attachment: fixed;
 }
 
 img {
@@ -18,23 +38,35 @@ img {
 }
 
 button {
-  font-weight: bold;
+  font-weight: 800;
   cursor: pointer;
-  font-size: 1.2rem;
-  padding: 0.8rem 1.5rem;
-  background: linear-gradient(
-    90deg,
-    rgba(132, 53, 222, 1) 0%,
-    rgba(184, 84, 232, 1) 100%
-  );
+  font-size: 1.05rem;
+  padding: 0.8rem 1.6rem;
+  background: var(--grad);
   border-radius: 3rem;
   border: none;
+  box-shadow: 0 6px 20px rgba(132, 53, 222, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
 }
 
 button:hover {
-  background: linear-gradient(
-    90deg,
-    rgba(184, 84, 232, 1) 0%,
-    rgba(132, 53, 222, 1) 100%
-  );
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 10px 28px rgba(232, 90, 209, 0.5);
+  filter: brightness(1.1);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

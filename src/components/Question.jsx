@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext } from "react";
 
 import { QuizContext } from "../context/quiz";
 
@@ -8,7 +8,8 @@ import "./Question.css";
 
 const Question = () => {
   const [quizState, dispatch] = useContext(QuizContext);
-  const currentQuestion = quizState.questions[quizState.currentQuestion];
+  const { questions, currentQuestion: index } = quizState;
+  const currentQuestion = questions[index];
 
   const onSelectOption = (option) => {
     dispatch({
@@ -17,46 +18,57 @@ const Question = () => {
     });
   };
 
-  console.log(quizState.optionToHide);
-
   return (
     <div id="question">
-      <p>
-        Pergunta {quizState.currentQuestion + 1} de {quizState.questions.length}
+      <p className="counter">
+        Pergunta {index + 1} de {questions.length}
       </p>
-      <h2>{currentQuestion.question}</h2>
-      <div id="options-container">
-        {currentQuestion.options.map((option) => (
-          <Option
-            option={option}
-            key={option}
-            answer={currentQuestion.answer}
-            selectOption={() => onSelectOption(option)}
-            hide={quizState.optionToHide === option ? "hide" : null}
-          />
-        ))}
+      <div className="progress">
+        <div style={{ width: `${(index / questions.length) * 100}%` }} />
       </div>
-      {!quizState.answerSelected && !quizState.help && (
-        <>
-          {currentQuestion.tip && (
-            <button onClick={() => dispatch({ type: "SHOW_TIP" })}>Dica</button>
-          )}
-          <button onClick={() => dispatch({ type: "REMOVE_OPTION" })}>
-            Excluir uma
+      {/* key remonta o bloco e reinicia as animações a cada pergunta */}
+      <div key={index}>
+        <h2>{currentQuestion.question}</h2>
+        <div id="options-container">
+          {currentQuestion.options.map((option, i) => (
+            <Option
+              option={option}
+              key={option}
+              index={i}
+              answer={currentQuestion.answer}
+              selectOption={() => onSelectOption(option)}
+              hide={quizState.optionToHide === option}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="actions">
+        {!quizState.answerSelected && !quizState.help && (
+          <>
+            {currentQuestion.tip && (
+              <button onClick={() => dispatch({ type: "SHOW_TIP" })}>
+                💡 Dica
+              </button>
+            )}
+            <button onClick={() => dispatch({ type: "REMOVE_OPTION" })}>
+              ✂️ Excluir uma
+            </button>
+          </>
+        )}
+        {quizState.answerSelected && (
+          <button
+            className="next"
+            onClick={() => dispatch({ type: "CHANGE_QUESTION" })}
+          >
+            {index + 1 === questions.length ? "Ver resultado" : "Continuar"} →
           </button>
-        </>
-      )}
+        )}
+      </div>
       {!quizState.answerSelected && quizState.help === "tip" && (
-        <p>{currentQuestion.tip}</p>
-      )}
-      {quizState.answerSelected && (
-        <button onClick={() => dispatch({ type: "CHANGE_QUESTION" })}>
-          Continuar
-        </button>
+        <p className="tip">💡 {currentQuestion.tip}</p>
       )}
     </div>
   );
 };
 
 export default Question;
-

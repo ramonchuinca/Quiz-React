@@ -13,48 +13,36 @@ const initialState = {
   optionToHide: null,
 };
 
-console.log(initialState);
+// Fisher-Yates em uma cópia, sem alterar o array original dos dados
+const shuffle = (list) => {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
 
 const quizReducer = (state, action) => {
   switch (action.type) {
     case "CHANGE_STAGE":
-      return {
-        ...state,
-        gameStage: STAGES[1],
-      };
+      return { ...state, gameStage: STAGES[1] };
 
-    case "START_GAME":
-      let quizQuestions = null;
-
-      state.questions.forEach((question) => {
-        if (question.category === action.payload) {
-          quizQuestions = question.questions;
-        }
-      });
+    case "START_GAME": {
+      const category = state.questions.find(
+        (q) => q.category === action.payload
+      );
 
       return {
         ...state,
-        questions: quizQuestions,
+        questions: shuffle(category ? category.questions : []),
         gameStage: STAGES[2],
       };
-
-    case "REORDER_QUESTIONS":
-      const reorderedQuestions = state.questions.sort(() => {
-        return Math.random() - 0.5;
-      });
-
-      return {
-        ...state,
-        questions: reorderedQuestions,
-      };
+    }
 
     case "CHANGE_QUESTION": {
       const nextQuestion = state.currentQuestion + 1;
-      let endGame = false;
-
-      if (!state.questions[nextQuestion]) {
-        endGame = true;
-      }
+      const endGame = !state.questions[nextQuestion];
 
       return {
         ...state,
@@ -62,60 +50,35 @@ const quizReducer = (state, action) => {
         gameStage: endGame ? STAGES[3] : state.gameStage,
         answerSelected: false,
         help: false,
+        optionToHide: null,
       };
     }
 
-    case "NEW_GAME": {
-      console.log(questions);
-      console.log(initialState);
+    case "NEW_GAME":
       return initialState;
-    }
 
     case "CHECK_ANSWER": {
       if (state.answerSelected) return state;
 
-      const answer = action.payload.answer;
-      const option = action.payload.option;
-      let correctAnswer = 0;
-
-      if (answer === option) correctAnswer = 1;
+      const { answer, option } = action.payload;
 
       return {
         ...state,
-        score: state.score + correctAnswer,
+        score: state.score + (answer === option ? 1 : 0),
         answerSelected: option,
       };
     }
 
-    case "SHOW_TIP": {
-      return {
-        ...state,
-        help: "tip",
-      };
-    }
+    case "SHOW_TIP":
+      return { ...state, help: "tip" };
 
     case "REMOVE_OPTION": {
-      const questionWithoutOption = state.questions[state.currentQuestion];
+      const current = state.questions[state.currentQuestion];
+      const wrongOptions = current.options.filter((o) => o !== current.answer);
+      const optionToHide =
+        wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
 
-      console.log(state.currentQuestion);
-
-      console.log(questionWithoutOption);
-
-      let repeat = true;
-      let optionToHide;
-
-      questionWithoutOption.options.forEach((option) => {
-        if (option !== questionWithoutOption.answer && repeat) {
-          optionToHide = option;
-          repeat = false;
-        }
-      });
-
-      return {
-        ...state,
-        optionToHide,
-        help: true,
-      };
+      return { ...state, optionToHide, help: true };
     }
 
     default:

@@ -6,7 +6,7 @@ import "./Welcome.css";
 import Quiz from "../img/quiz.svg";
 
 const Welcome = () => {
-  const [quizState, dispatch] = useContext(QuizContext);
+  const [, dispatch] = useContext(QuizContext);
 
   return (
     <div id="welcome">
