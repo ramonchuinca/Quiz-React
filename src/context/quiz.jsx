@@ -1,4 +1,4 @@
-import { createContext, useReducer } from "react";
+import { createContext, useEffect, useReducer } from "react";
 import questions from "../data/questions_complete";
 
 const STAGES = ["Start", "Category", "Playing", "End", "Search"];
@@ -80,7 +80,8 @@ const quizReducer = (state, action) => {
     }
 
     case "NEW_GAME":
-      return initialState;
+      // mantém o contador de partidas para nunca repetir um grid salvo
+      return { ...initialState, run: state.run };
 
     case "CHECK_ANSWER": {
       if (state.answerSelected) return state;
@@ -113,8 +114,34 @@ const quizReducer = (state, action) => {
 
 export const QuizContext = createContext();
 
+const STORAGE_KEY = "quiz-state";
+
+// Recupera a partida salva na aba (sobrevive ao reload); se algo estiver estranho, começa do zero
+const loadState = () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
+    if (!saved || !STAGES.includes(saved.gameStage)) return initialState;
+
+    // nas telas de menu a lista é sempre a completa e atual
+    if (saved.gameStage === "Start" || saved.gameStage === "Category") {
+      return { ...saved, questions };
+    }
+    if (saved.gameStage === "Playing" && !saved.questions?.[saved.currentQuestion]) {
+      return initialState;
+    }
+    return saved;
+  } catch {
+    return initialState;
+  }
+};
+
 export const QuizProvider = ({ children }) => {
-  const value = useReducer(quizReducer, initialState);
+  const value = useReducer(quizReducer, initialState, loadState);
+  const [state] = value;
+
+  useEffect(() => {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }, [state]);
 
   return <QuizContext.Provider value={value}>{children}</QuizContext.Provider>;
 };

@@ -3,6 +3,7 @@
 :root {
   --bg: #0f0b1a;
   --card: rgba(255, 255, 255, 0.06);
+  --panel: rgba(16, 11, 30, 0.88);
   --border: rgba(255, 255, 255, 0.12);
   --purple: #8435de;
   --pink: #e85ad1;
@@ -19,18 +20,12 @@
   color: #fff;
 }
 
-html,
-body {
-  min-height: 100vh;
+html {
   background: var(--bg);
 }
 
 body {
-  background:
-    radial-gradient(circle at 15% 20%, rgba(132, 53, 222, 0.35), transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(232, 90, 209, 0.25), transparent 40%),
-    var(--bg);
-  background-attachment: fixed;
+  min-height: 100vh;
 }
 
 img {
@@ -69,4 +64,12 @@ button:focus-visible {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.matrix {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.45;
+  pointer-events: none;
 }

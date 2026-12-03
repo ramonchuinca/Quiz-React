@@ -25,7 +25,13 @@
   border-radius: 1.2rem;
   box-shadow: none;
   backdrop-filter: blur(6px);
-  animation: enter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation:
+    enter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    bob 4s ease-in-out infinite;
+}
+
+#category .category-card:nth-child(even) {
+  animation-duration: 0.5s, 5s;
 }
 
 #category .category-card:hover {

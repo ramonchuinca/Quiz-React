@@ -1,4 +1,4 @@
-import { useContext, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
 import { QuizContext, nextCategory } from "../context/quiz";
 import words from "../data/words";
@@ -8,13 +8,30 @@ import "./WordSearch.css";
 
 const WordSearch = () => {
   const [quizState, dispatch] = useContext(QuizContext);
-  const [puzzle] = useState(() => generate(words[quizState.category]));
-  const startedAt = useRef(Date.now());
+  // o progresso fica salvo na aba para sobreviver a um reload
+  const saveKey = `wordsearch-${quizState.category}-${quizState.run}`;
+  const [saved] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(saveKey));
+    } catch {
+      return null;
+    }
+  });
+
+  const [puzzle] = useState(() => saved?.puzzle ?? generate(words[quizState.category]));
+  const startedAt = useRef(saved?.startedAt ?? Date.now());
 
   const [start, setStart] = useState(null);
-  const [foundWords, setFoundWords] = useState([]);
-  const [foundCells, setFoundCells] = useState([]);
-  const [seconds, setSeconds] = useState(null);
+  const [foundWords, setFoundWords] = useState(saved?.foundWords ?? []);
+  const [foundCells, setFoundCells] = useState(saved?.foundCells ?? []);
+  const [seconds, setSeconds] = useState(saved?.seconds ?? null);
+
+  useEffect(() => {
+    sessionStorage.setItem(
+      saveKey,
+      JSON.stringify({ puzzle, foundWords, foundCells, seconds, startedAt: startedAt.current })
+    );
+  }, [saveKey, puzzle, foundWords, foundCells, seconds]);
 
   const done = foundWords.length === puzzle.words.length;
 

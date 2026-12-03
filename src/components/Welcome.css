@@ -32,3 +32,11 @@
   font-weight: 400;
   opacity: 0.85;
 }
+
+#welcome .modes button {
+  animation: bob 3.5s ease-in-out infinite;
+}
+
+#welcome .modes button:nth-child(2) {
+  animation-delay: -1.7s;
+}

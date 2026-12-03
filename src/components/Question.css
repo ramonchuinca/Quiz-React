@@ -1,5 +1,5 @@
 #question {
-  background: var(--card);
+  background: var(--panel);
   border: 1px solid var(--border);
   backdrop-filter: blur(8px);
   border-radius: 1.5rem;

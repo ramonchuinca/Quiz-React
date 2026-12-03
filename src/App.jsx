@@ -6,6 +6,7 @@ import Question from "./components/Question";
 import GameOver from "./components/GameOver";
 
 import WordSearch from "./components/WordSearch";
+import MatrixRain from "./components/MatrixRain";
 import PickCategory from "./components/PickCategory";
 
 import "./App.css";
@@ -15,6 +16,7 @@ function App() {
 
   return (
     <div className="App">
+      <MatrixRain />
       <h1>Quiz de Programação</h1>
       {quizState.gameStage !== "Start" && (
         <button className="back" onClick={() => dispatch({ type: "NEW_GAME" })}>

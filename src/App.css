@@ -48,3 +48,10 @@
 .App .back:hover {
   background: var(--pink);
 }
+
+/* usa a propriedade translate para não brigar com o transform do hover */
+@keyframes bob {
+  50% {
+    translate: 0 -8px;
+  }
+}
