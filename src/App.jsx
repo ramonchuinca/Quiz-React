@@ -5,6 +5,7 @@ import Welcome from "./components/Welcome";
 import Question from "./components/Question";
 import GameOver from "./components/GameOver";
 
+import WordSearch from "./components/WordSearch";
 import PickCategory from "./components/PickCategory";
 
 import "./App.css";
@@ -21,6 +22,7 @@ function App() {
         {quizState.gameStage === "Category" && <PickCategory />}
         {quizState.gameStage === "Playing" && <Question />}
         {quizState.gameStage === "End" && <GameOver />}
+        {quizState.gameStage === "Search" && <WordSearch />}
       </div>
     </div>
   );

@@ -13,3 +13,22 @@
   max-height: 260px;
   animation: float 5s ease-in-out infinite;
 }
+
+#welcome .modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+#welcome .modes button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1.2rem;
+  font-size: 1.2rem;
+}
+
+#welcome .modes small {
+  font-weight: 400;
+  opacity: 0.85;
+}

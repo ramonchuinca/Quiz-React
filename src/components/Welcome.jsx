@@ -11,10 +11,17 @@ const Welcome = () => {
   return (
     <div id="welcome">
       <h2>Seja bem-vindo</h2>
-      <p>Clique no botão abaixo para começar:</p>
-      <button onClick={() => dispatch({ type: "CHANGE_STAGE" })}>
-        Iniciar
-      </button>
+      <p>Escolha como quer jogar:</p>
+      <div className="modes">
+        <button onClick={() => dispatch({ type: "CHANGE_STAGE", payload: "quiz" })}>
+          🧠 Quiz
+          <small>Responda perguntas</small>
+        </button>
+        <button onClick={() => dispatch({ type: "CHANGE_STAGE", payload: "search" })}>
+          🔤 Caça-palavras
+          <small>Encontre os termos</small>
+        </button>
+      </div>
       <img src={Quiz} alt="Início do Quiz" />
     </div>
   );

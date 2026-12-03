@@ -1,10 +1,12 @@
 import { createContext, useReducer } from "react";
 import questions from "../data/questions_complete";
 
-const STAGES = ["Start", "Category", "Playing", "End"];
+const STAGES = ["Start", "Category", "Playing", "End", "Search"];
 
 const initialState = {
   gameStage: STAGES[0],
+  mode: "quiz",
+  category: null,
   questions,
   currentQuestion: 0,
   answerSelected: false,
@@ -26,9 +28,13 @@ const shuffle = (list) => {
 const quizReducer = (state, action) => {
   switch (action.type) {
     case "CHANGE_STAGE":
-      return { ...state, gameStage: STAGES[1] };
+      return { ...state, mode: action.payload, gameStage: STAGES[1] };
 
     case "START_GAME": {
+      if (state.mode === "search") {
+        return { ...state, category: action.payload, gameStage: STAGES[4] };
+      }
+
       const category = state.questions.find(
         (q) => q.category === action.payload
       );

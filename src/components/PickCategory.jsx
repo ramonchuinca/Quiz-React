@@ -12,7 +12,11 @@ const PickCategory = () => {
   return (
     <div id="category">
       <h2>Escolha uma categoria</h2>
-      <p>As perguntas serão referentes a uma das linguagens abaixo:</p>
+      <p>
+        {quizState.mode === "search"
+          ? "As palavras serão sobre um dos temas abaixo:"
+          : "As perguntas serão referentes a uma das linguagens abaixo:"}
+      </p>
       <div className="categories">
         {quizState.questions.map((item, i) => (
           <button
@@ -25,7 +29,11 @@ const PickCategory = () => {
           >
             <span className="icon">{item.icon}</span>
             {item.category}
-            <small>{item.questions.length} perguntas</small>
+            <small>
+              {quizState.mode === "search"
+                ? "6 palavras"
+                : `${item.questions.length} perguntas`}
+            </small>
           </button>
         ))}
       </div>
