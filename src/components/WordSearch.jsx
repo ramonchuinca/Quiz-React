@@ -36,8 +36,13 @@ const WordSearch = () => {
 
   // Clique-clique (toque) ou arrastar (mouse): início e fim da seleção
   const onDown = (cell) => (start ? finishSelection(cell) : setStart(cell));
-  const onUp = (cell) => {
-    if (start && (start[0] !== cell[0] || start[1] !== cell[1])) finishSelection(cell);
+  // Fim do arrasto: no toque o dedo fica "preso" na letra inicial,
+  // então descobrimos a letra sob o dedo pelas coordenadas
+  const onUp = (e) => {
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-r]");
+    if (!start || !el) return;
+    const cell = [Number(el.dataset.r), Number(el.dataset.c)];
+    if (start[0] !== cell[0] || start[1] !== cell[1]) finishSelection(cell);
   };
 
   return (
@@ -51,10 +56,10 @@ const WordSearch = () => {
 
       <p className="hint">
         Toque na <b>primeira</b> letra da palavra e depois na <b>última</b> (ou
-        arraste). Elas estão em → ↓ ou ↘.
+        arraste o dedo). Elas estão em → ↓ ou ↘.
       </p>
 
-      <div className="grid">
+      <div className="grid" onPointerUp={onUp}>
         {puzzle.grid.map((row, r) =>
           row.map((letter, c) => (
             <button
@@ -64,7 +69,8 @@ const WordSearch = () => {
                 start && start[0] === r && start[1] === c ? "start" : ""
               }`}
               onPointerDown={() => onDown([r, c])}
-              onPointerUp={() => onUp([r, c])}
+              data-r={r}
+              data-c={c}
               onKeyDown={(e) => e.key === "Enter" && (start ? finishSelection([r, c]) : setStart([r, c]))}
               aria-label={`Letra ${letter}, linha ${r + 1}, coluna ${c + 1}`}
             >
